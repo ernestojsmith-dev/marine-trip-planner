@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marine Trip Planner — Dinner Key</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800;9..144,900&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1a2b;
+    --bg-deep: #07111c;
+    --surface: #112739;
+    --surface-2: #15304a;
+    --line: rgba(218, 200, 161, 0.18);
+    --line-strong: rgba(218, 200, 161, 0.35);
+    --ink: #ecdcb3;
+    --ink-soft: #c8b88c;
+    --ink-dim: #8a7e60;
+    --accent: #e6b34a;
+    --water: #6dc3d6;
+    --water-deep: #2e7889;
+    --green: #7fc26b;
+    --amber: #e6b34a;
+    --red: #e26a5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-deep);
+    color: var(--ink);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(230, 179, 74, 0.08), transparent),
+      radial-gradient(900px 500px at 0% 100%, rgba(109, 195, 214, 0.06), transparent),
+      var(--bg-deep);
+    padding: 32px 24px 64px;
+  }
+  .container { max-width: 1240px; margin: 0 auto; }
+
+  .masthead {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px; margin-bottom: 28px;
+    gap: 24px; flex-wrap: wrap;
+  }
+  .brand {
+    font-family: 'Fraunces', serif; font-weight: 900;
+    font-size: clamp(32px, 4.5vw, 56px);
+    letter-spacing: -0.03em; line-height: 0.95;
+  }
+  .brand .amp { font-style: italic; font-weight: 400; color: var(--accent); }
+  .tagline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-dim); margin-top: 8px;
+  }
+  .tagline .sep { color: var(--accent); margin: 0 6px; }
+  .station-meta {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-soft); line-height: 1.7;
+  }
+  .station-meta strong { color: var(--accent); font-weight: 600; }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 18px;
+    margin-bottom: 0;
+  }
+  .control label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--ink-dim); margin-bottom: 6px;
+  }
+  .control input, .control select {
+    width: 100%;
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 10px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; letter-spacing: 0.04em;
+  }
+  .control input:focus, .control select:focus { outline: none; border-color: var(--accent); }
+  .control input[type="date"], .control input[type="time"] { color-scheme: dark; }
+
+  .dest-meta {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-top: none;
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .dm-item .dm-label {
+    font-size: 10px; letter-spacing: 0.15em;
+    color: var(--ink-dim); text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .dm-item .dm-value {
+    color: var(--ink); font-size: 14px; font-weight: 600;
+  }
+  .dm-item .dm-value .small { font-size: 11px; color: var(--ink-soft); font-weight: 400; }
+
+  .verdict {
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 0;
+    border: 1px solid var(--line-strong); margin-bottom: 16px;
+    background: var(--surface); overflow: hidden;
+  }
+  .verdict-flag {
+    padding: 36px 32px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+  .verdict-flag::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(255,255,255,0.04));
+    pointer-events: none;
+  }
+  .verdict-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--ink-dim); margin-bottom: 12px;
+  }
+  .verdict-call {
+    font-family: 'Fraunces', serif; font-weight: 900;
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 1; letter-spacing: -0.03em;
+  }
+  .verdict-call.go { color: var(--green); }
+  .verdict-call.caution { color: var(--amber); }
+  .verdict-call.nogo { color: var(--red); }
+  .verdict-sub { font-size: 14px; color: var(--ink-soft); margin-top: 14px; max-width: 360px; }
+  .verdict-detail { padding: 28px 32px; }
+  .verdict-detail h3 {
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 22px; margin-bottom: 14px; letter-spacing: -0.01em;
+  }
+  .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; list-style: none; }
+  .checklist li { display: flex; align-items: baseline; gap: 10px; font-size: 14px; padding: 4px 0; }
+  .check-mark {
+    font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    width: 16px; flex-shrink: 0;
+  }
+  .check-mark.ok { color: var(--green); }
+  .check-mark.warn { color: var(--amber); }
+  .check-mark.bad { color: var(--red); }
+  .check-label { color: var(--ink-soft); flex: 1; }
+  .check-value {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink); font-size: 13px;
+  }
+
+  .legs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .leg {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 18px 20px; position: relative;
+  }
+  .leg-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .leg-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .leg-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.15em;
+    padding: 2px 8px; border: 1px solid var(--line);
+  }
+  .leg-pill.go { color: var(--green); border-color: rgba(127, 194, 107, 0.4); }
+  .leg-pill.warn { color: var(--amber); border-color: rgba(230, 179, 74, 0.4); }
+  .leg-pill.bad { color: var(--red); border-color: rgba(226, 106, 90, 0.4); }
+  .leg-headline {
+    font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600;
+    letter-spacing: -0.01em; margin-bottom: 6px;
+  }
+  .leg-line { font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; margin-top: 8px; }
+  .leg-line strong { color: var(--ink); }
+
+  .section-h {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 16px; margin-top: 36px;
+  }
+  .section-h h2 {
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 28px; letter-spacing: -0.015em;
+  }
+  .section-h .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em; color: var(--accent);
+  }
+  .section-h .rule { flex: 1; height: 1px; background: var(--line); }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); padding: 20px; }
+  .panel-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-dim); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel-title .pill {
+    background: var(--bg-deep); border: 1px solid var(--line);
+    padding: 2px 8px; font-size: 9px; letter-spacing: 0.1em;
+    color: var(--ink-soft);
+  }
+  .panel-title .pill.go { color: var(--green); border-color: rgba(127, 194, 107, 0.4); }
+  .panel-title .pill.warn { color: var(--amber); border-color: rgba(230, 179, 74, 0.4); }
+  .panel-title .pill.bad { color: var(--red); border-color: rgba(226, 106, 90, 0.4); }
+  .panel-big {
+    font-family: 'Fraunces', serif; font-size: 44px; font-weight: 700;
+    letter-spacing: -0.02em; line-height: 1; margin-bottom: 4px;
+  }
+  .panel-big .unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; font-weight: 400; color: var(--ink-dim);
+    margin-left: 4px;
+  }
+  .panel-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.06em; color: var(--ink-soft);
+    margin-top: 6px;
+  }
+  .panel-detail {
+    margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line);
+    font-size: 13px; color: var(--ink-soft); line-height: 1.55;
+  }
+  .panel-detail strong { color: var(--ink); font-weight: 600; }
+
+  .strip { background: var(--surface); border: 1px solid var(--line); overflow-x: auto; }
+  .strip-inner {
+    display: grid; grid-auto-flow: column;
+    grid-auto-columns: minmax(74px, 1fr); min-width: 100%;
+  }
+  .hour {
+    border-right: 1px solid var(--line);
+    padding: 14px 8px; text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    position: relative;
+  }
+  .hour:last-child { border-right: none; }
+  .hour.in-window { background: rgba(230, 179, 74, 0.06); }
+  .hour.depart::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--accent);
+  }
+  .hour.return::after {
+    content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: var(--accent);
+  }
+  .hr-time { font-size: 11px; color: var(--ink-dim); letter-spacing: 0.05em; margin-bottom: 8px; }
+  .hr-icon { font-size: 18px; margin-bottom: 6px; height: 22px; line-height: 22px; }
+  .hr-row {
+    font-size: 12px; color: var(--ink); margin-top: 4px;
+    display: flex; justify-content: center; align-items: center; gap: 4px;
+  }
+  .hr-row.dim { color: var(--ink-dim); font-size: 11px; }
+  .hr-bar {
+    height: 4px; margin: 6px 4px 0;
+    background: var(--bg-deep); border-radius: 2px; overflow: hidden;
+  }
+  .hr-bar-fill { height: 100%; transition: width 0.3s; }
+
+  .tide-chart { background: var(--surface); border: 1px solid var(--line); padding: 24px 20px 16px; }
+  .tide-summary {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .tide-event { font-family: 'JetBrains Mono', monospace; }
+  .tide-event .ev-label {
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-dim); margin-bottom: 4px;
+  }
+  .tide-event .ev-time {
+    font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .tide-event .ev-h { font-size: 12px; color: var(--ink-soft); }
+
+  .storm-panel {
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 20px; margin-top: 16px;
+  }
+  .risk-meter {
+    display: flex; height: 28px;
+    border: 1px solid var(--line);
+    overflow: hidden; margin: 12px 0 16px;
+  }
+  .risk-seg {
+    flex: 1; border-right: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.1em; color: var(--ink-dim);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+  }
+  .risk-seg:last-child { border-right: none; }
+  .risk-seg.active.low { background: rgba(127, 194, 107, 0.25); color: var(--green); }
+  .risk-seg.active.med { background: rgba(230, 179, 74, 0.25); color: var(--amber); }
+  .risk-seg.active.high { background: rgba(226, 106, 90, 0.25); color: var(--red); }
+  .risk-seg.active.severe { background: rgba(226, 106, 90, 0.5); color: #fff; font-weight: 700; }
+
+  .loading-state {
+    text-align: center; padding: 80px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .loading-state .dots::after { content: '...'; animation: dots 1.4s infinite; }
+  @keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+  }
+  .error-state {
+    background: rgba(226, 106, 90, 0.1);
+    border: 1px solid var(--red);
+    padding: 20px; color: var(--red);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; margin-bottom: 16px;
+  }
+  .footer {
+    margin-top: 48px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--ink-dim); text-align: center; line-height: 1.8;
+  }
+  .footer .accent { color: var(--accent); }
+
+  optgroup { color: var(--accent); font-style: normal; font-weight: 600; }
+  option { color: var(--ink); background: var(--bg-deep); }
+
+  @media (max-width: 900px) {
+    .controls { grid-template-columns: 1fr 1fr; }
+    .dest-meta { grid-template-columns: 1fr 1fr; }
+    .verdict { grid-template-columns: 1fr; }
+    .verdict-flag { border-right: none; border-bottom: 1px solid var(--line); }
+    .grid-3, .legs { grid-template-columns: 1fr; }
+    .checklist { grid-template-columns: 1fr; }
+    .tide-summary { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    body { padding: 18px 12px 48px; }
+    .controls { grid-template-columns: 1fr; }
+    .station-meta { text-align: left; }
+    .dest-meta { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="masthead">
+    <div>
+      <div class="brand">Marine Trip Planner<span class="amp">.</span></div>
+      <div class="tagline">Dinner Key Marina <span class="sep">/</span> Coconut Grove, Miami</div>
+    </div>
+    <div class="station-meta">
+      Vessel <strong>24ft Robalo CC</strong><br>
+      Tide station <strong>Virginia Key 8723214</strong><br>
+      <span id="updated">—</span>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="control">
+      <label for="dest">Destination</label>
+      <select id="dest"></select>
+    </div>
+    <div class="control">
+      <label for="date">Trip Date</label>
+      <input type="date" id="date">
+    </div>
+    <div class="control">
+      <label for="depart">Depart</label>
+      <select id="depart"></select>
+    </div>
+    <div class="control">
+      <label for="return">Return</label>
+      <select id="return"></select>
+    </div>
+  </section>
+  <div id="dest-meta" class="dest-meta"></div>
+
+  <div id="content">
+    <div class="loading-state">Hailing the weather buoys<span class="dots"></span></div>
+  </div>
+
+  <div class="footer">
+    Wind <span class="accent">/</span> Wave data: Open-Meteo
+    <span class="accent">·</span> Tides: NOAA CO-OPS Virginia Key
+    <span class="accent">·</span> Always confirm with NWS Marine Forecast (KEY zone) before departure
+    <br>This tool informs but does not replace captain's judgment. The sea owes you nothing.
+  </div>
+
+</div>
+
+<script>
+const HOME = { name: 'Dinner Key Marina', lat: 25.7297, lon: -80.2367 };
+const TIDE_STATION = '8723214';
+const TZ = 'America/New_York';
+
+const DESTINATIONS = [
+  { group: 'Biscayne Bay', name: 'Nixon Sandbar / Sandspur Island', lat: 25.6919, lon: -80.2089, exposure: 'bay',
+    notes: 'Classic sandbar party spot. Shallow — mind the tide.' },
+  { group: 'Biscayne Bay', name: 'Crandon Park Sandbar', lat: 25.7156, lon: -80.1547, exposure: 'bay',
+    notes: 'Family-friendly sandbar on Key Biscayne side. Easy 15-min run.' },
+  { group: 'Biscayne Bay', name: 'No Name Harbor (Cape Florida)', lat: 25.6661, lon: -80.1583, exposure: 'mixed',
+    notes: 'Cuban food at Boater\'s Grill. Fee dock or anchor.' },
+  { group: 'Biscayne Bay', name: 'Stiltsville', lat: 25.6422, lon: -80.1722, exposure: 'mixed',
+    notes: 'Iconic stilt houses on Biscayne Flats. Skinny water all around.' },
+  { group: 'Biscayne Bay', name: 'Boca Chita Key', lat: 25.5258, lon: -80.1722, exposure: 'mixed',
+    notes: 'Lighthouse, harbor, picnic. National Park — small fee.' },
+  { group: 'Biscayne Bay', name: 'Elliott Key Harbor', lat: 25.4544, lon: -80.1947, exposure: 'mixed',
+    notes: 'Quietest of the park keys. Long run but worth it.' },
+  { group: 'Biscayne Bay', name: "Billy's Point (N. Elliott Key)", lat: 25.4750, lon: -80.2000, exposure: 'bay',
+    notes: 'Classic sandy beach anchorage on bay side of Elliott Key. Sheltered local favorite.' },
+  { group: 'Biscayne Bay', name: 'Sands Cut / Sands Key', lat: 25.5081, lon: -80.1789, exposure: 'mixed',
+    notes: 'Cut between Sands and Elliott — good lunch anchorage.' },
+  { group: 'Biscayne Bay', name: 'Black Point / Adams Key', lat: 25.4889, lon: -80.2278, exposure: 'bay',
+    notes: 'Park Service ranger station, sheltered.' },
+  { group: 'Reef & Offshore', name: 'Fowey Rocks Light & Reef', lat: 25.5906, lon: -80.0967, exposure: 'ocean',
+    notes: 'Snorkel/dive reef. Need decent conditions to enjoy.' },
+  { group: 'Reef & Offshore', name: 'Triumph Reef', lat: 25.4500, lon: -80.1000, exposure: 'ocean',
+    notes: 'Snorkel/spear. Cross out at Cape Florida or Caesar Creek.' },
+  { group: 'Reef & Offshore', name: 'Pacific Reef', lat: 25.3700, lon: -80.1450, exposure: 'ocean',
+    notes: 'South of Triumph. Great drift snorkel when calm.' },
+  { group: 'Reef & Offshore', name: 'Edge of the Stream (Mahi grounds)', lat: 25.6500, lon: -79.9500, exposure: 'ocean',
+    notes: 'Pelagic country — mahi, wahoo, tuna. ~12-15nm offshore.' },
+  { group: 'Reef & Offshore', name: 'The Hump (Islamorada)', lat: 24.9333, lon: -80.4500, exposure: 'ocean',
+    notes: 'Long run south. Big fish but committed trip.' },
+  { group: 'Northern Keys', name: 'Caesar Creek (Bay side)', lat: 25.3900, lon: -80.2200, exposure: 'mixed',
+    notes: 'Cut through to Atlantic. Watch tide — current rips.' },
+  { group: 'Northern Keys', name: 'Angelfish Creek (Bay side)', lat: 25.3225, lon: -80.2606, exposure: 'mixed',
+    notes: 'South cut to Atlantic. Skinny — high tide preferred.' },
+  { group: 'Northern Keys', name: 'Pumpkin Key / Card Sound', lat: 25.3203, lon: -80.2906, exposure: 'bay',
+    notes: 'Quiet bay anchorage, Alabama Jack\'s nearby by car.' },
+  { group: 'Northern Keys', name: 'Ocean Reef Club approach', lat: 25.3056, lon: -80.2719, exposure: 'mixed',
+    notes: 'Private club — anchor outside or arrange access.' },
+  { group: 'Northern Keys', name: 'Gilbert\'s / Jewfish Creek area', lat: 25.1833, lon: -80.3833, exposure: 'mixed',
+    notes: 'Far southern end of Card Sound. Day trip stretch.' },
+];
+
+const THRESHOLDS = {
+  bay: {
+    wind: { ok: 14, caution: 20, nogo: 25 },
+    gust: { ok: 20, caution: 25, nogo: 30 },
+    wave: { ok: 1.5, caution: 2.5, nogo: 3.5 },
+    period: { ok: 5, caution: 4, nogo: 3 },
+    rain: { ok: 20, caution: 40, nogo: 60 },
+    cape: { ok: 500, caution: 1500, nogo: 2500 }
+  },
+  mixed: {
+    wind: { ok: 13, caution: 19, nogo: 23 },
+    gust: { ok: 19, caution: 24, nogo: 29 },
+    wave: { ok: 1.8, caution: 2.8, nogo: 3.8 },
+    period: { ok: 5, caution: 4, nogo: 3 },
+    rain: { ok: 18, caution: 35, nogo: 55 },
+    cape: { ok: 500, caution: 1500, nogo: 2500 }
+  },
+  ocean: {
+    wind: { ok: 12, caution: 18, nogo: 22 },
+    gust: { ok: 18, caution: 23, nogo: 28 },
+    wave: { ok: 2.0, caution: 3.0, nogo: 4.0 },
+    period: { ok: 6, caution: 5, nogo: 4 },
+    rain: { ok: 15, caution: 30, nogo: 50 },
+    cape: { ok: 500, caution: 1500, nogo: 2500 }
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+function pad(n) { return String(n).padStart(2, '0'); }
+function ymd(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function ymdNoDash(d) { return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`; }
+function fmtTime(d) {
+  let h = d.getHours();
+  const m = pad(d.getMinutes());
+  const ap = h >= 12 ? 'pm' : 'am';
+  h = h % 12 || 12;
+  return `${h}:${m}${ap}`;
+}
+function fmtTimeShort(d) {
+  let h = d.getHours();
+  const ap = h >= 12 ? 'p' : 'a';
+  h = h % 12 || 12;
+  return `${h}${ap}`;
+}
+function deg2cardinal(deg) {
+  const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  return dirs[Math.round(deg / 22.5) % 16];
+}
+
+// Wind direction arrow. Convention: windDirFrom is the meteorological 'from' direction.
+// The arrow points in the direction wind is BLOWING (downwind) so the user sees where it's pushing.
+function windArrow(windDirFrom, size = 44, withTicks = true) {
+  if (windDirFrom == null || isNaN(windDirFrom)) windDirFrom = 0;
+  const rotation = (windDirFrom + 180) % 360;
+  const ticks = withTicks ? `
+    <text x="25" y="9" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono" font-size="7" font-weight="600">N</text>
+    <text x="44" y="28" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono" font-size="7" font-weight="600">E</text>
+    <text x="25" y="48" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono" font-size="7" font-weight="600">S</text>
+    <text x="6" y="28" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono" font-size="7" font-weight="600">W</text>` : '';
+  const ring = withTicks
+    ? `<circle cx="25" cy="25" r="22" fill="none" stroke="var(--line)" stroke-width="1"/>`
+    : `<circle cx="25" cy="25" r="22" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.5"/>`;
+  return `<svg viewBox="0 0 50 50" width="${size}" height="${size}" style="vertical-align:middle;flex-shrink:0;display:inline-block;">
+    ${ring}
+    ${ticks}
+    <g transform="rotate(${rotation} 25 25)">
+      <path d="M 25 7 L 32 24 L 25 20 L 18 24 Z" fill="var(--water)" stroke="var(--water)" stroke-width="0.5" stroke-linejoin="round"/>
+      <line x1="25" y1="20" x2="25" y2="40" stroke="var(--water)" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+function distanceNm(lat1, lon1, lat2, lon2) {
+  const R = 3440.065;
+  const toRad = x => x * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function bearingDeg(lat1, lon1, lat2, lon2) {
+  const toRad = x => x * Math.PI / 180;
+  const toDeg = x => x * 180 / Math.PI;
+  const y = Math.sin(toRad(lon2-lon1)) * Math.cos(toRad(lat2));
+  const x = Math.cos(toRad(lat1))*Math.sin(toRad(lat2)) -
+            Math.sin(toRad(lat1))*Math.cos(toRad(lat2))*Math.cos(toRad(lon2-lon1));
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+function wxIcon(code) {
+  if (code === 0) return { icon: '☀', label: 'Clear' };
+  if (code <= 2) return { icon: '🌤', label: 'Mostly clear' };
+  if (code === 3) return { icon: '☁', label: 'Overcast' };
+  if (code <= 48) return { icon: '🌫', label: 'Fog' };
+  if (code <= 57) return { icon: '🌦', label: 'Drizzle' };
+  if (code <= 67) return { icon: '🌧', label: 'Rain' };
+  if (code <= 77) return { icon: '🌨', label: 'Snow' };
+  if (code <= 82) return { icon: '🌧', label: 'Showers' };
+  if (code <= 86) return { icon: '🌨', label: 'Snow showers' };
+  if (code <= 99) return { icon: '⛈', label: 'Thunderstorm' };
+  return { icon: '–', label: '—' };
+}
+function score(value, t, higherIsWorse = true) {
+  if (value == null || isNaN(value)) return 0;
+  if (higherIsWorse) {
+    if (value >= t.nogo) return 2;
+    if (value >= t.caution) return 1;
+    return 0;
+  } else {
+    if (value <= t.nogo) return 2;
+    if (value <= t.caution) return 1;
+    return 0;
+  }
+}
+function angleDiff(a, b) {
+  let d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+function relativeAngle(courseDeg, fromDeg) {
+  const diff = angleDiff(courseDeg, fromDeg);
+  if (diff <= 30) return { label: 'Head', factor: 1.0 };
+  if (diff <= 60) return { label: 'Bow quarter', factor: 0.85 };
+  if (diff <= 120) return { label: 'Beam', factor: 0.7 };
+  if (diff <= 150) return { label: 'Stern quarter', factor: 0.4 };
+  return { label: 'Following', factor: 0.25 };
+}
+
+async function fetchMarine(date, lat, lon) {
+  const url = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}` +
+    `&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,wind_wave_height,wind_wave_period` +
+    `&start_date=${date}&end_date=${date}&timezone=${encodeURIComponent(TZ)}&length_unit=imperial`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Marine forecast unavailable');
+  return r.json();
+}
+async function fetchWeather(date, lat, lon) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,` +
+    `wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,visibility,cape` +
+    `&daily=sunrise,sunset,uv_index_max,weather_code,precipitation_probability_max` +
+    `&temperature_unit=fahrenheit&wind_speed_unit=kn&precipitation_unit=inch` +
+    `&start_date=${date}&end_date=${date}&timezone=${encodeURIComponent(TZ)}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Weather forecast unavailable');
+  return r.json();
+}
+async function fetchTides(date) {
+  const d = new Date(date + 'T12:00:00');
+  const dStr = ymdNoDash(d);
+  const url = `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?` +
+    `product=predictions&application=BridgeDashboard&begin_date=${dStr}&end_date=${dStr}` +
+    `&datum=MLLW&station=${TIDE_STATION}&time_zone=lst_ldt&units=english&format=json&interval=hilo`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Tide data unavailable');
+  return r.json();
+}
+async function fetchTideCurve(date) {
+  const d = new Date(date + 'T12:00:00');
+  const dStr = ymdNoDash(d);
+  const url = `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?` +
+    `product=predictions&application=BridgeDashboard&begin_date=${dStr}&end_date=${dStr}` +
+    `&datum=MLLW&station=${TIDE_STATION}&time_zone=lst_ldt&units=english&format=json&interval=h`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Tide curve unavailable');
+  return r.json();
+}
+
+function buildDestinationSelect() {
+  const sel = $('dest');
+  const groups = {};
+  DESTINATIONS.forEach((d, i) => {
+    if (!groups[d.group]) groups[d.group] = [];
+    groups[d.group].push({ ...d, idx: i });
+  });
+  let html = '';
+  for (const g of Object.keys(groups)) {
+    html += `<optgroup label="${g}">`;
+    groups[g].forEach(d => {
+      const dist = distanceNm(HOME.lat, HOME.lon, d.lat, d.lon).toFixed(1);
+      html += `<option value="${d.idx}">${d.name} · ${dist}nm</option>`;
+    });
+    html += `</optgroup>`;
+  }
+  sel.innerHTML = html;
+}
+
+function renderDestMeta(dest) {
+  const dist = distanceNm(HOME.lat, HOME.lon, dest.lat, dest.lon);
+  const brg = bearingDeg(HOME.lat, HOME.lon, dest.lat, dest.lon);
+  const cruiseKt = 24;
+  const minOut = Math.round((dist / cruiseKt) * 60);
+  const exposureLabel = { bay: 'Bay (sheltered)', mixed: 'Mixed exposure', ocean: 'Ocean (exposed)' }[dest.exposure];
+  $('dest-meta').innerHTML = `
+    <div class="dm-item"><div class="dm-label">Distance</div><div class="dm-value">${dist.toFixed(1)} nm <span class="small">one-way</span></div></div>
+    <div class="dm-item"><div class="dm-label">Bearing</div><div class="dm-value">${brg.toFixed(0)}° <span class="small">${deg2cardinal(brg)}</span></div></div>
+    <div class="dm-item"><div class="dm-label">Run Time</div><div class="dm-value">${minOut} min <span class="small">@ 24kt cruise</span></div></div>
+    <div class="dm-item"><div class="dm-label">Exposure</div><div class="dm-value">${exposureLabel}</div></div>
+    <div class="dm-item"><div class="dm-label">Notes</div><div class="dm-value" style="font-size:12px;font-weight:400;color:var(--ink-soft);">${dest.notes}</div></div>
+  `;
+  return { dist, brg, minOut };
+}
+
+async function render() {
+  const dest = DESTINATIONS[parseInt($('dest').value)];
+  const date = $('date').value;
+  const depart = $('depart').value;
+  const ret = $('return').value;
+  if (!dest || !date || !depart || !ret) return;
+
+  const routeInfo = renderDestMeta(dest);
+  $('content').innerHTML = '<div class="loading-state">Hailing the weather buoys<span class="dots"></span></div>';
+
+  let marineHome, weatherHome, marineDest, weatherDest, tides, tideCurve;
+  try {
+    [marineHome, weatherHome, marineDest, weatherDest, tides, tideCurve] = await Promise.all([
+      fetchMarine(date, HOME.lat, HOME.lon),
+      fetchWeather(date, HOME.lat, HOME.lon),
+      fetchMarine(date, dest.lat, dest.lon),
+      fetchWeather(date, dest.lat, dest.lon),
+      fetchTides(date),
+      fetchTideCurve(date)
+    ]);
+  } catch (e) {
+    $('content').innerHTML = `<div class="error-state">⚠ ${e.message}. Forecasts may not be available for dates more than 7 days out.</div>`;
+    return;
+  }
+
+  const hours = [];
+  // For wave/marine data: bay destinations use home data (the bay), ocean/mixed use destination data (where the boat is)
+  const useHomeMarine = dest.exposure === 'bay';
+  const m = useHomeMarine ? marineHome.hourly : marineDest.hourly;
+  const wH = weatherHome.hourly;
+  const wD = weatherDest.hourly;
+  for (let i = 0; i < wH.time.length; i++) {
+    const t = new Date(wH.time[i]);
+    // Wind: take MAX across both points (worst-case along route)
+    const windKt = Math.max(wH.wind_speed_10m[i] || 0, wD.wind_speed_10m[i] || 0);
+    const gustKt = Math.max(wH.wind_gusts_10m[i] || 0, wD.wind_gusts_10m[i] || 0);
+    // Rain: store both so user can see the split
+    const rainHome = wH.precipitation_probability[i] || 0;
+    const rainDest = wD.precipitation_probability[i] || 0;
+    // Storm flag per location (lightning travels far — flag if either site shows storms)
+    const stormHome = (wH.weather_code[i] || 0) >= 95;
+    const stormDest = (wD.weather_code[i] || 0) >= 95;
+    hours.push({
+      time: t, hour: t.getHours(),
+      windKt, gustKt,
+      windDir: wD.wind_direction_10m[i] != null ? wD.wind_direction_10m[i] : wH.wind_direction_10m[i],
+      tempF: wH.temperature_2m[i],
+      feelsF: wH.apparent_temperature[i],
+      // Rain percent on the verdict scoring uses destination (where the boat is)
+      rainPct: rainDest,
+      rainHome, rainDest,
+      rainIn: Math.max(wH.precipitation[i] || 0, wD.precipitation[i] || 0),
+      // Use destination weather code for icon (where you'll be)
+      wxCode: wD.weather_code[i],
+      wxCodeHome: wH.weather_code[i],
+      stormHome, stormDest,
+      // Storm "any" - if either location forecasts thunderstorms during this hour
+      stormAny: stormHome || stormDest,
+      cloudPct: Math.max(wH.cloud_cover[i] || 0, wD.cloud_cover[i] || 0),
+      visM: Math.min(wH.visibility[i] ?? 16093, wD.visibility[i] ?? 16093),
+      cape: Math.max(wH.cape[i] || 0, wD.cape[i] || 0),
+      waveFt: m && m.wave_height ? m.wave_height[i] : null,
+      wavePeriod: m && m.wave_period ? m.wave_period[i] : null,
+      waveDir: m && m.wave_direction ? m.wave_direction[i] : null,
+      swellFt: m && m.swell_wave_height ? m.swell_wave_height[i] : null,
+      windWaveFt: m && m.wind_wave_height ? m.wind_wave_height[i] : null,
+    });
+  }
+
+  const [dh, dm] = depart.split(':').map(Number);
+  const [rh, rm] = ret.split(':').map(Number);
+  const startMin = dh * 60 + dm;
+  const endMin = rh * 60 + rm;
+  const outboundEnd = startMin + routeInfo.minOut;
+  const inboundStart = endMin - routeInfo.minOut;
+
+  const inWindow = hours.filter(h => {
+    const hm = h.hour * 60;
+    return hm >= startMin - 30 && hm <= endMin + 30;
+  });
+  const outboundHours = hours.filter(h => {
+    const hm = h.hour * 60;
+    return hm >= startMin - 30 && hm <= outboundEnd + 30;
+  });
+  const inboundHours = hours.filter(h => {
+    const hm = h.hour * 60;
+    return hm >= inboundStart - 30 && hm <= endMin + 30;
+  });
+
+  if (inWindow.length === 0) {
+    $('content').innerHTML = '<div class="error-state">No forecast data for the selected window. Check depart/return times.</div>';
+    return;
+  }
+
+  const t = THRESHOLDS[dest.exposure];
+
+  function worstOf(arr) {
+    return {
+      wind: Math.max(...arr.map(h => h.windKt || 0)),
+      gust: Math.max(...arr.map(h => h.gustKt || 0)),
+      wave: Math.max(...arr.map(h => h.waveFt || 0)),
+      period: (() => { const ps = arr.filter(h => h.wavePeriod > 0).map(h => h.wavePeriod); return ps.length ? Math.min(...ps) : null; })(),
+      rain: Math.max(...arr.map(h => h.rainPct || 0)),
+      rainHome: Math.max(...arr.map(h => h.rainHome || 0)),
+      rainDest: Math.max(...arr.map(h => h.rainDest || 0)),
+      cape: Math.max(...arr.map(h => h.cape || 0)),
+      visMi: Math.min(...arr.map(h => (h.visM ?? 16093) / 1609.34)),
+      stormHome: arr.some(h => h.stormHome),
+      stormDest: arr.some(h => h.stormDest),
+      stormAny: arr.some(h => h.stormAny),
+      windDir: arr.length ? arr[Math.floor(arr.length/2)].windDir : 0,
+      waveDir: arr.length ? arr[Math.floor(arr.length/2)].waveDir : null
+    };
+  }
+
+  const worst = worstOf(inWindow);
+  const outboundWorst = worstOf(outboundHours.length ? outboundHours : inWindow);
+  const inboundWorst = worstOf(inboundHours.length ? inboundHours : inWindow);
+
+  const scores = {
+    wind: score(worst.wind, t.wind, true),
+    gust: score(worst.gust, t.gust, true),
+    wave: score(worst.wave, t.wave, true),
+    // Period only matters when waves are at least caution-level — short period
+    // with tiny chop is a model artifact, not a real concern.
+    period: (worst.period == null || worst.wave < t.wave.caution)
+      ? 0
+      : score(worst.period, t.period, false),
+    rain: score(worst.rain, t.rain, true),
+    cape: score(worst.cape, t.cape, true),
+    storm: worst.stormAny ? 2 : 0,
+    vis: worst.visMi < 1 ? 2 : worst.visMi < 3 ? 1 : 0
+  };
+  const overall = Math.max(...Object.values(scores));
+  const verdictText = overall === 0 ? 'GO' : overall === 1 ? 'CAUTION' : 'NO-GO';
+  const verdictClass = overall === 0 ? 'go' : overall === 1 ? 'caution' : 'nogo';
+
+  const outRel = relativeAngle(routeInfo.brg, outboundWorst.windDir);
+  const reciprocal = (routeInfo.brg + 180) % 360;
+  const inRel = relativeAngle(reciprocal, inboundWorst.windDir);
+
+  function legScore(legWorst) {
+    const periodSc = (legWorst.period == null || legWorst.wave < t.wave.caution)
+      ? 0
+      : score(legWorst.period, t.period, false);
+    return Math.max(
+      score(legWorst.wind, t.wind, true),
+      score(legWorst.gust, t.gust, true),
+      score(legWorst.wave, t.wave, true),
+      periodSc,
+      legWorst.stormAny ? 2 : 0
+    );
+  }
+  const outScore = legScore(outboundWorst);
+  const inScore = legScore(inboundWorst);
+
+  const third = Math.max(1, Math.floor(inWindow.length / 3));
+  const earlyAvg = inWindow.slice(0, third).reduce((a, h) => a + (h.windKt || 0), 0) / third;
+  const lateAvg = inWindow.slice(-third).reduce((a, h) => a + (h.windKt || 0), 0) / third;
+  const trendDelta = lateAvg - earlyAvg;
+  let trendText = '→ Steady';
+  if (trendDelta > 3) trendText = '↗ Building';
+  else if (trendDelta < -3) trendText = '↘ Easing';
+
+  const tideEvents = (tides.predictions || []).map(p => ({
+    time: new Date(p.t.replace(' ', 'T')),
+    height: parseFloat(p.v),
+    type: p.type === 'H' ? 'High' : 'Low'
+  }));
+
+  const sunrise = new Date(weatherHome.daily.sunrise[0]);
+  const sunset = new Date(weatherHome.daily.sunset[0]);
+  const uv = weatherHome.daily.uv_index_max[0];
+
+  const verdictBlurb = {
+    go: `Conditions look favorable for ${dest.name}. File a float plan, monitor VHF Ch16/22A.`,
+    caution: `Marginal conditions on this run. The 24 Robalo can handle it, but expect a sportier ride. Have a turnback trigger.`,
+    nogo: `One or more factors exceed safe limits for this route. Postpone, shorten, or pick a sheltered destination.`
+  }[verdictClass];
+
+  const checks = [
+    { label: 'Sustained wind', val: `${worst.wind.toFixed(0)} kt`, sc: scores.wind },
+    { label: 'Wind gusts', val: `${worst.gust.toFixed(0)} kt`, sc: scores.gust },
+    { label: 'Seas (max)', val: worst.wave ? `${worst.wave.toFixed(1)} ft` : 'n/a', sc: scores.wave },
+    { label: 'Wave period', val: worst.period ? `${worst.period.toFixed(0)} s` : 'n/a', sc: scores.period },
+    { label: 'Rain on water', val: `${worst.rainDest.toFixed(0)}% (shore ${worst.rainHome.toFixed(0)}%)`, sc: scores.rain },
+    { label: 'CAPE (storm fuel)', val: `${worst.cape.toFixed(0)} J/kg`, sc: scores.cape },
+    { label: 'Lightning forecast', val: worst.stormAny ? (worst.stormDest && worst.stormHome ? '⚡ Both' : worst.stormDest ? '⚡ On water' : '⚡ Inland only') : 'None forecast', sc: scores.storm },
+    { label: 'Visibility', val: `${worst.visMi.toFixed(1)} mi`, sc: scores.vis }
+  ];
+
+  const lowDuringTrip = tideEvents.find(e => {
+    const m = e.time.getHours() * 60 + e.time.getMinutes();
+    return e.type === 'Low' && m >= startMin && m <= endMin;
+  });
+
+  const pillCls = (s) => s === 0 ? 'go' : s === 1 ? 'warn' : 'bad';
+  const pillTxt = (s) => s === 0 ? 'OK' : s === 1 ? 'CAUTION' : 'NO-GO';
+
+  let html = '';
+  html += `<section class="verdict">
+    <div class="verdict-flag">
+      <div class="verdict-label">Verdict · ${dest.name} · ${depart}–${ret}</div>
+      <div class="verdict-call ${verdictClass}">${verdictText}</div>
+      <div class="verdict-sub">${verdictBlurb}</div>
+    </div>
+    <div class="verdict-detail">
+      <h3>Worst-case during your window</h3>
+      <ul class="checklist">
+        ${checks.map(c => `
+          <li>
+            <span class="check-mark ${c.sc === 0 ? 'ok' : c.sc === 1 ? 'warn' : 'bad'}">${c.sc === 0 ? '●' : c.sc === 1 ? '◐' : '✕'}</span>
+            <span class="check-label">${c.label}</span>
+            <span class="check-value">${c.val}</span>
+          </li>`).join('')}
+      </ul>
+      ${(() => {
+        // Identify what drove the verdict — list the metrics tied for the highest score
+        const labels = {
+          wind: `Sustained wind (${worst.wind.toFixed(0)} kt)`,
+          gust: `Gusts (${worst.gust.toFixed(0)} kt)`,
+          wave: `Seas (${worst.wave ? worst.wave.toFixed(1) + ' ft' : 'n/a'})`,
+          period: `Wave period (${worst.period ? worst.period.toFixed(0) + ' s' : 'n/a'})`,
+          rain: `Rain on water (${worst.rainDest.toFixed(0)}%)`,
+          cape: `Storm fuel CAPE (${worst.cape.toFixed(0)})`,
+          storm: worst.stormDest && worst.stormHome ? '⚡ Lightning at both shore and water'
+                 : worst.stormDest ? '⚡ Lightning on water'
+                 : worst.stormHome ? '⚡ Lightning inland (could drift)'
+                 : '⚡ Lightning forecast',
+          vis: `Visibility (${worst.visMi.toFixed(1)} mi)`
+        };
+        const drivers = Object.entries(scores).filter(([k, v]) => v === overall && v > 0).map(([k]) => labels[k]);
+        if (overall === 0) {
+          return `<p style="margin-top:14px;font-size:13px;color:var(--green);">All metrics within GO range for ${dest.exposure} thresholds.</p>`;
+        }
+        return `<p style="margin-top:14px;font-size:13px;color:var(--ink-soft);"><strong style="color:var(--ink)">Driver${drivers.length > 1 ? 's' : ''}:</strong> ${drivers.join(' · ')}</p>`;
+      })()}
+      ${lowDuringTrip ? `<p style="margin-top:8px;font-size:13px;color:var(--amber);"><strong>↓ Low tide ${fmtTime(lowDuringTrip.time)} during trip</strong> · Mind shallow flats and channel depths.</p>` : ''}
+    </div>
+  </section>`;
+
+  // Route legs
+  function fmtMinAsTime(min) {
+    const h = Math.floor(min / 60) % 24;
+    const m = min % 60;
+    return `${pad(h)}:${pad(m)}`;
+  }
+  html += `<div class="legs">
+    <div class="leg">
+      <div class="leg-head">
+        <div class="leg-title">Outbound · ${depart} → ~${fmtMinAsTime(outboundEnd)}${outboundWorst.stormAny ? ' <span style="color:var(--red);">⚡</span>' : ''}</div>
+        <span class="leg-pill ${pillCls(outScore)}">${pillTxt(outScore)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="flex:1;min-width:0;">
+          <div class="leg-headline">${outRel.label} · ${deg2cardinal(outboundWorst.windDir)} ${outboundWorst.wind.toFixed(0)}kt</div>
+          <div class="leg-line">
+            Course <strong>${routeInfo.brg.toFixed(0)}°</strong> ·
+            Wind from <strong>${deg2cardinal(outboundWorst.windDir)} ${outboundWorst.windDir.toFixed(0)}°</strong> ·
+            Seas <strong>${outboundWorst.wave ? outboundWorst.wave.toFixed(1) + 'ft' : '—'}</strong>${outboundWorst.waveDir != null ? ' from ' + deg2cardinal(outboundWorst.waveDir) : ''}
+          </div>
+        </div>
+        <div>${windArrow(outboundWorst.windDir, 52, true)}</div>
+      </div>
+      ${outboundWorst.stormAny ? `<div class="leg-line" style="color:var(--red);"><strong>⚡ Lightning forecast during this leg</strong> ${outboundWorst.stormDest ? '(on the water)' : '(inland — could drift)'}.</div>` : ''}
+      <div class="leg-line">${legNarrative(outRel.label, outboundWorst, dest, 'out')}</div>
+    </div>
+    <div class="leg">
+      <div class="leg-head">
+        <div class="leg-title">Return · ~${fmtMinAsTime(inboundStart)} → ${ret}${inboundWorst.stormAny ? ' <span style="color:var(--red);">⚡</span>' : ''}</div>
+        <span class="leg-pill ${pillCls(inScore)}">${pillTxt(inScore)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="flex:1;min-width:0;">
+          <div class="leg-headline">${inRel.label} · ${deg2cardinal(inboundWorst.windDir)} ${inboundWorst.wind.toFixed(0)}kt</div>
+          <div class="leg-line">
+            Course <strong>${reciprocal.toFixed(0)}°</strong> ·
+            Wind from <strong>${deg2cardinal(inboundWorst.windDir)} ${inboundWorst.windDir.toFixed(0)}°</strong> ·
+            Seas <strong>${inboundWorst.wave ? inboundWorst.wave.toFixed(1) + 'ft' : '—'}</strong>${inboundWorst.waveDir != null ? ' from ' + deg2cardinal(inboundWorst.waveDir) : ''}
+          </div>
+        </div>
+        <div>${windArrow(inboundWorst.windDir, 52, true)}</div>
+      </div>
+      ${inboundWorst.stormAny ? `<div class="leg-line" style="color:var(--red);"><strong>⚡ Lightning forecast during this leg</strong> ${inboundWorst.stormDest ? '(on the water)' : '(inland — could drift)'}.</div>` : ''}
+      <div class="leg-line">${legNarrative(inRel.label, inboundWorst, dest, 'in')}</div>
+    </div>
+  </div>`;
+
+  html += `<div class="section-h"><span class="num">01 ·</span><h2>Conditions</h2><div class="rule"></div><span class="num">${trendText}</span></div>`;
+  html += `<div class="grid-3">
+    <div class="panel">
+      <div class="panel-title">Wind <span class="pill ${pillCls(Math.max(scores.wind, scores.gust))}">${pillTxt(Math.max(scores.wind, scores.gust))}</span></div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="flex:1;min-width:0;">
+          <div class="panel-big">${worst.wind.toFixed(0)}<span class="unit">kt sust.</span></div>
+          <div class="panel-sub">Gust ${worst.gust.toFixed(0)} kt · From ${deg2cardinal(worst.windDir || 0)}</div>
+        </div>
+        <div>${windArrow(worst.windDir, 68, true)}</div>
+      </div>
+      <div class="panel-detail">
+        Threshold for ${dest.exposure}: <strong>${t.wind.ok}/${t.wind.caution}/${t.wind.nogo} kt</strong>.
+        ${trendDelta > 3 ? 'Building through the day — front-load the exposed leg.' : trendDelta < -3 ? 'Easing through the day — afternoon will be calmer.' : 'Holding steady across your window.'}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Seas <span class="pill ${pillCls(Math.max(scores.wave, scores.period))}">${pillTxt(Math.max(scores.wave, scores.period))}</span></div>
+      <div class="panel-big">${worst.wave ? worst.wave.toFixed(1) : '–'}<span class="unit">ft</span></div>
+      <div class="panel-sub">Period ${worst.period ? worst.period.toFixed(0) + ' s' : '–'} · From ${worst.waveDir != null ? deg2cardinal(worst.waveDir) : '–'}</div>
+      <div class="panel-detail">
+        ${worst.period && worst.period < 5 ? '<strong>Short period</strong> — choppy and steep. Will feel rougher than the height suggests.' :
+          worst.period && worst.period >= 7 ? '<strong>Long period</strong> — rolling swell, comfortable ride.' :
+          'Moderate period — typical SE Florida sea state.'}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Weather <span class="pill ${pillCls(Math.max(scores.rain, scores.storm, scores.cape))}">${pillTxt(Math.max(scores.rain, scores.storm, scores.cape))}</span></div>
+      <div class="panel-big">${worst.rainDest.toFixed(0)}<span class="unit">% on water</span></div>
+      <div class="panel-sub">Shore ${worst.rainHome.toFixed(0)}% · ${wxIcon(Math.max(...inWindow.map(h => h.wxCode))).label} · UV ${uv ? uv.toFixed(0) : '–'} · Vis ${worst.visMi.toFixed(0)}mi</div>
+      <div class="panel-detail">
+        ${worst.stormDest ? '<strong style="color:var(--red)">⚡ Thunderstorms forecast on the water</strong> — DO NOT GO.' :
+          worst.stormHome ? '<strong style="color:var(--amber)">⚡ Storms forecast inland but not on the water.</strong> Lightning can travel up to 10mi from a storm cell — still a NO-GO until it clears.' :
+          worst.cape > 2000 ? '<strong style="color:var(--amber)">High CAPE</strong> — atmosphere unstable. Pop-ups likely after noon.' :
+          worst.cape > 1000 ? 'Moderate instability. Watch buildups inland over the Glades drifting east.' :
+          'Stable atmosphere. Storm risk low.'}
+      </div>
+    </div>
+  </div>`;
+
+  const stormLevel = worst.stormAny ? 4 : worst.cape > 2500 ? 3 : worst.cape > 1500 ? 2 : worst.cape > 500 ? 1 : 0;
+  const stormLabels = ['Quiet', 'Watch', 'Active', 'Dangerous', 'Storms forecast'];
+  html += `<div class="storm-panel">
+    <div class="panel-title">Storm / Lightning Risk Meter</div>
+    <div class="risk-meter">
+      ${[0,1,2,3,4].map(i => {
+        const cls = i <= stormLevel ? 'active ' + (i < 2 ? 'low' : i === 2 ? 'med' : i === 3 ? 'high' : 'severe') : '';
+        return `<div class="risk-seg ${cls}">${stormLabels[i].toUpperCase()}</div>`;
+      }).join('')}
+    </div>
+    <div style="font-size:13px;color:var(--ink-soft);">
+      ${worst.stormAny ? `<strong style="color:var(--red)">⚡ Lightning forecast</strong> ${worst.stormDest && worst.stormHome ? 'at both shore and on the water' : worst.stormDest ? 'on the water at the destination' : 'inland (could drift — lightning strikes up to 10mi from a cell)'}. ` : ''}
+      Driven by CAPE (<strong style="color:var(--ink)">${worst.cape.toFixed(0)} J/kg</strong>) and forecast thunderstorm codes.
+      Miami summer storms typically build over the Everglades and drift east 2–5pm.
+    </div>
+    <div style="font-size:11.5px;color:var(--ink-dim);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);">
+      <strong style="color:var(--ink-soft)">Data source:</strong> Open-Meteo NWP ensemble (ECMWF/GFS/ICON) — WMO weather codes 95–99 = thunderstorm, plus CAPE for instability.
+      This is <strong>forecast</strong> data, not real-time strikes. For live lightning during a trip, use NOAA radar or apps like My Lightning Tracker (which use real lightning detection networks).
+    </div>
+  </div>`;
+
+  html += `<div class="section-h"><span class="num">02 ·</span><h2>Hour by Hour</h2><div class="rule"></div></div>`;
+  html += `<div class="strip"><div class="strip-inner">`;
+  hours.forEach(h => {
+    const hm = h.hour * 60;
+    const isIn = hm >= startMin - 30 && hm <= endMin + 30;
+    const isDepart = h.hour === dh;
+    const isReturn = h.hour === rh;
+    const wx = wxIcon(h.wxCode);
+    const ws = score(h.windKt, t.wind, true);
+    const wColor = ws === 0 ? 'var(--green)' : ws === 1 ? 'var(--amber)' : 'var(--red)';
+    const wPct = Math.min(100, (h.windKt / 30) * 100);
+    // Lightning indicator: ⚡ if storm forecast at either location
+    let lightningMarker = '';
+    let cellExtraStyle = '';
+    if (h.stormDest) {
+      lightningMarker = `<div style="position:absolute;top:4px;right:4px;color:var(--red);font-size:13px;font-weight:700;line-height:1;text-shadow:0 0 4px rgba(226,106,90,0.6);">⚡</div>`;
+      cellExtraStyle = 'background:rgba(226,106,90,0.18);';
+    } else if (h.stormHome) {
+      lightningMarker = `<div style="position:absolute;top:4px;right:4px;color:var(--amber);font-size:13px;font-weight:700;line-height:1;" title="Storms inland only">⚡</div>`;
+      cellExtraStyle = 'background:rgba(230,179,74,0.10);';
+    }
+    html += `<div class="hour ${isIn ? 'in-window' : ''} ${isDepart ? 'depart' : ''} ${isReturn ? 'return' : ''}" style="${cellExtraStyle}">
+      ${lightningMarker}
+      <div class="hr-time">${fmtTimeShort(h.time)}</div>
+      <div class="hr-icon">${wx.icon}</div>
+      <div class="hr-row" style="gap:5px;">${windArrow(h.windDir, 16, false)}<span>${h.windKt.toFixed(0)}<span style="font-size:10px;color:var(--ink-dim)">kt</span></span></div>
+      <div class="hr-bar"><div class="hr-bar-fill" style="width:${wPct}%;background:${wColor}"></div></div>
+      <div class="hr-row dim">${h.waveFt ? h.waveFt.toFixed(1) + 'ft' : '–'}</div>
+      <div class="hr-row dim">${h.rainPct.toFixed(0)}%</div>
+      <div class="hr-row dim">${h.tempF.toFixed(0)}°</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  html += `<div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--ink-dim);margin-top:8px;text-align:right;">⎯ DEPART/RETURN MARKED · IN-WINDOW HIGHLIGHTED · <span style="color:var(--red)">⚡</span> LIGHTNING ON WATER · <span style="color:var(--amber)">⚡</span> LIGHTNING INLAND ONLY · ROWS: WIND·SEAS·RAIN·TEMP</div>`;
+
+  html += `<div class="section-h"><span class="num">03 ·</span><h2>Tides</h2><div class="rule"></div></div>`;
+  html += `<div class="tide-chart">${renderTideChart(tideCurve, tideEvents, depart, ret, sunrise, sunset)}
+    <div class="tide-summary">
+      ${tideEvents.slice(0, 4).map(e => `
+        <div class="tide-event">
+          <div class="ev-label">${e.type} Tide</div>
+          <div class="ev-time">${fmtTime(e.time)}</div>
+          <div class="ev-h">${e.height.toFixed(2)} ft MLLW</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+
+  html += `<div class="section-h"><span class="num">04 ·</span><h2>Almanac</h2><div class="rule"></div></div>`;
+  html += `<div class="grid-3">
+    <div class="panel">
+      <div class="panel-title">Sunrise</div>
+      <div class="panel-big" style="font-size:32px;">${fmtTime(sunrise)}</div>
+      <div class="panel-detail">Earliest legal/safe departure for full visibility.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Sunset</div>
+      <div class="panel-big" style="font-size:32px;">${fmtTime(sunset)}</div>
+      <div class="panel-detail">Be at the dock <strong>at least 45 min before sunset</strong>. Channel markers vanish fast at dusk.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">UV Index Max</div>
+      <div class="panel-big" style="font-size:32px;">${uv ? uv.toFixed(0) : '–'}<span class="unit">${uv >= 8 ? 'extreme' : uv >= 6 ? 'high' : 'moderate'}</span></div>
+      <div class="panel-detail">Long-sleeve sun shirt, hat, polarized lenses, reef-safe SPF 50+.</div>
+    </div>
+  </div>`;
+
+  html += `<div class="section-h"><span class="num">05 ·</span><h2>Captain's Brief</h2><div class="rule"></div></div>`;
+  html += `<div class="panel" style="line-height:1.7;font-size:14.5px;">
+    ${buildBrief(verdictClass, dest, worst, t, scores, trendDelta, lowDuringTrip, sunset, ret, outRel, inRel, routeInfo)}
+  </div>`;
+
+  // Criteria reference
+  const exposureLabels = { bay: 'Bay (sheltered)', mixed: 'Mixed exposure', ocean: 'Ocean (exposed)' };
+  html += `<div class="section-h"><span class="num">06 ·</span><h2>Criteria & Thresholds</h2><div class="rule"></div></div>`;
+  html += `<div class="panel" style="font-size:13.5px;">
+    <p style="margin-bottom:14px;color:var(--ink-soft);">
+      Verdict is the <strong style="color:var(--ink)">worst case</strong> across your trip window. Each metric is scored
+      <span style="color:var(--green)">GO</span> · <span style="color:var(--amber)">CAUTION</span> · <span style="color:var(--red)">NO-GO</span>,
+      and the overall call equals the worst of any individual metric. Currently using <strong style="color:var(--accent)">${exposureLabels[dest.exposure]}</strong> thresholds tuned for the 24ft Robalo CC.
+    </p>
+    <p style="margin-bottom:14px;color:var(--ink-soft);font-size:13px;">
+      <strong style="color:var(--ink)">Weather is queried at TWO locations:</strong> Dinner Key Marina (shore) and your destination (on the water).
+      Wind/gust use the worst of either point. Rain probability uses the destination forecast (where the boat is) but shore rain is shown for context — sometimes Everglades storms register at the marina but stay west of the bay.
+      Lightning anywhere within the trip — shore OR on the water — triggers NO-GO, because storms drift and lightning strikes up to 10mi from a cell.
+    </p>
+    <table style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12.5px;">
+      <thead>
+        <tr style="border-bottom:1px solid var(--line);text-align:left;">
+          <th style="padding:8px 12px 8px 0;color:var(--ink-dim);font-weight:600;letter-spacing:.1em;">METRIC</th>
+          <th style="padding:8px 12px;color:var(--green);font-weight:600;letter-spacing:.1em;">GO ≤</th>
+          <th style="padding:8px 12px;color:var(--amber);font-weight:600;letter-spacing:.1em;">CAUTION ≥</th>
+          <th style="padding:8px 12px;color:var(--red);font-weight:600;letter-spacing:.1em;">NO-GO ≥</th>
+        </tr>
+      </thead>
+      <tbody style="color:var(--ink-soft);">
+        <tr style="border-bottom:1px dashed var(--line);"><td style="padding:8px 12px 8px 0;">Sustained wind (kt)</td><td style="padding:8px 12px;">${t.wind.ok}</td><td style="padding:8px 12px;">${t.wind.caution}</td><td style="padding:8px 12px;">${t.wind.nogo}</td></tr>
+        <tr style="border-bottom:1px dashed var(--line);"><td style="padding:8px 12px 8px 0;">Wind gusts (kt)</td><td style="padding:8px 12px;">${t.gust.ok}</td><td style="padding:8px 12px;">${t.gust.caution}</td><td style="padding:8px 12px;">${t.gust.nogo}</td></tr>
+        <tr style="border-bottom:1px dashed var(--line);"><td style="padding:8px 12px 8px 0;">Combined seas (ft)</td><td style="padding:8px 12px;">${t.wave.ok}</td><td style="padding:8px 12px;">${t.wave.caution}</td><td style="padding:8px 12px;">${t.wave.nogo}</td></tr>
+        <tr style="border-bottom:1px dashed var(--line);"><td style="padding:8px 12px 8px 0;">Wave period (s, lower=worse)*</td><td style="padding:8px 12px;">${t.period.ok}</td><td style="padding:8px 12px;">${t.period.caution}</td><td style="padding:8px 12px;">${t.period.nogo}</td></tr>
+        <tr style="border-bottom:1px dashed var(--line);"><td style="padding:8px 12px 8px 0;">Rain probability on water (%)</td><td style="padding:8px 12px;">${t.rain.ok}</td><td style="padding:8px 12px;">${t.rain.caution}</td><td style="padding:8px 12px;">${t.rain.nogo}</td></tr>
+        <tr style="border-bottom:1px dashed var(--line);"><td style="padding:8px 12px 8px 0;">CAPE storm fuel (J/kg)</td><td style="padding:8px 12px;">${t.cape.ok}</td><td style="padding:8px 12px;">${t.cape.caution}</td><td style="padding:8px 12px;">${t.cape.nogo}</td></tr>
+        <tr style="border-bottom:1px dashed var(--line);"><td style="padding:8px 12px 8px 0;">Lightning forecast</td><td style="padding:8px 12px;" colspan="3">Any T-storm code (shore OR water) → NO-GO</td></tr>
+        <tr><td style="padding:8px 12px 8px 0;">Visibility (mi)</td><td style="padding:8px 12px;">≥3</td><td style="padding:8px 12px;">1–3</td><td style="padding:8px 12px;">&lt;1</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:14px;color:var(--ink-dim);font-size:12px;">
+      <strong>* Period note:</strong> Wave period only contributes to the verdict when seas are at least at the CAUTION level —
+      a short period reading with tiny chop is a model artifact, not a real concern. It only matters when steep, breaking
+      seas could result. Bay destinations rarely hit this in practice.
+    </p>
+    <p style="margin-top:8px;color:var(--ink-dim);font-size:12px;">
+      <strong>Lightning data:</strong> Open-Meteo NWP ensemble (ECMWF/GFS/ICON) — WMO weather codes 95–99 indicate forecast thunderstorms. This is model-based, not real-time strike data. For live lightning while underway, use NOAA radar or apps tied to real lightning detection networks (Vaisala NLDN, Blitzortung).
+    </p>
+  </div>`;
+
+  $('content').innerHTML = html;
+  $('updated').textContent = `Updated ${new Date().toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', hour12: true})}`;
+}
+
+function legNarrative(angleLabel, w, dest, dir) {
+  const heavy = w.wave >= 3 || w.wind >= 18;
+  const moderate = w.wave >= 2 || w.wind >= 14;
+  const direction = dir === 'out' ? 'out' : 'home';
+  if (angleLabel === 'Head') {
+    if (heavy) return `<strong>Wet, slow ride ${direction}.</strong> Wind on the nose with significant seas — slow down, take the bow at angle. Plan extra time.`;
+    if (moderate) return `<strong>Wind on the nose ${direction}.</strong> Spray over the bow likely. Tilt trim down, ride into seas at a slight angle.`;
+    return `Wind on the nose ${direction} but light. Easy run.`;
+  }
+  if (angleLabel === 'Bow quarter') {
+    if (heavy) return `<strong>Quartering seas on the bow ${direction}.</strong> Uncomfortable corkscrew motion. Reduce speed.`;
+    return `Quartering bow seas ${direction}. Mostly comfortable; occasional spray.`;
+  }
+  if (angleLabel === 'Beam') {
+    if (heavy) return `<strong>Beam seas ${direction}.</strong> Worst angle for comfort — boat will roll. Consider zig-zagging into the seas.`;
+    return `Beam seas ${direction}. Some roll but manageable.`;
+  }
+  if (angleLabel === 'Stern quarter') {
+    return `Following seas on the quarter ${direction}. Comfortable, fast ride. Watch for wave-overrun if seas pick up.`;
+  }
+  if (heavy) return `Following seas ${direction}. Fast and dry but watch for broaching in bigger sets — keep the bow slightly off the wave train.`;
+  return `Following seas ${direction}. Best ride of the day — push the throttle.`;
+}
+
+function buildBrief(verdictClass, dest, worst, t, scores, trendDelta, lowDuringTrip, sunset, returnTime, outRel, inRel, routeInfo) {
+  const lines = [];
+  if (verdictClass === 'nogo') {
+    lines.push(`<strong style="color:var(--red)">Recommendation: Do not depart for ${dest.name}.</strong>`);
+    if (scores.storm === 2) lines.push(`• <strong>⚡ Lightning ${worst.stormDest ? 'forecast on the water' : 'forecast inland (could drift offshore)'} — the dealbreaker.</strong> Reschedule.`);
+    if (scores.wind === 2 || scores.gust === 2) lines.push(`• Winds at ${worst.wind.toFixed(0)} kt sust / ${worst.gust.toFixed(0)} kt gusts — too rough for this ${dest.exposure} run.`);
+    if (scores.wave === 2) lines.push(`• Seas at ${worst.wave.toFixed(1)} ft are uncomfortable and tiring on a 24-footer.`);
+    if (dest.exposure === 'ocean') lines.push(`• If you still want water time, consider a bay sandbar instead — much more sheltered.`);
+  } else if (verdictClass === 'caution') {
+    lines.push(`<strong style="color:var(--amber)">Recommendation: ${dest.name} is doable but choose carefully.</strong>`);
+    if (dest.exposure === 'ocean') lines.push(`• If exposed seas worry you, a bay alternative — Crandon, Stiltsville, or No Name Harbor — would be more comfortable.`);
+    if (worst.wind >= t.wind.caution) lines.push(`• Take the run-out slow. ${outRel.label === 'Head' ? 'Wind on the nose makes for a wet ride out.' : ''}`);
+    if (worst.cape > 1500) lines.push(`• Atmosphere primed for pop-ups. Plan a <strong>shorter trip</strong> with a hard turn-back time.`);
+  } else {
+    lines.push(`<strong style="color:var(--green)">Recommendation: Solid window for ${dest.name}.</strong>`);
+    if (trendDelta > 3) lines.push(`• Wind builds later — head out early, back early.`);
+    if (worst.cape > 1000) lines.push(`• Even on a good day, eyes on the western horizon after noon for buildups.`);
+  }
+
+  if (dest.name.includes('Stiltsville') || dest.name.includes('Sandbar') || dest.name.includes('Sandspur')) {
+    lines.push(`• <strong>Tide tip:</strong> Sandbars show best at mid-to-low tide. Mind boat draft on approach.`);
+  }
+  if (dest.name.includes('Boca Chita') || dest.name.includes('Elliott Key') || dest.name.includes('Sands') || dest.name.includes('Adams')) {
+    lines.push(`• <strong>National Park entrance fee</strong> applies. Holding tank required, no discharge in park waters.`);
+  }
+  if (dest.name.includes('Stream') || dest.name.includes('Mahi') || dest.name.includes('Hump')) {
+    lines.push(`• <strong>Offshore fishing run.</strong> EPIRB or PLB recommended. File detailed float plan including return time. Buoy 41010 (Cape Canaveral East) and NWS OPC charts are worth a glance.`);
+  }
+  if (dest.name.includes('Caesar') || dest.name.includes('Angelfish')) {
+    lines.push(`• <strong>Cut-through current rips hard.</strong> Aim for slack tide on the cut, not max ebb/flood.`);
+  }
+
+  lines.push(`<br><strong style="color:var(--accent)">Pre-departure checklist:</strong>`);
+  lines.push(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin-top:8px;font-size:13.5px;color:var(--ink-soft);">
+    <div>☐ Float plan filed with someone ashore</div>
+    <div>☐ VHF Ch16 monitored · backup handheld charged</div>
+    <div>☐ Life jackets accessible, kill switch on</div>
+    <div>☐ Fuel: 1/3 out, 1/3 back, 1/3 reserve</div>
+    <div>☐ Charts loaded (Navionics/Aqua Map)</div>
+    <div>☐ Final radar check at the dock</div>
+    <div>☐ NOAA Marine Forecast (KEY zone) reviewed</div>
+    <div>☐ Sober crew, sun protection, water aboard</div>
+  </div>`);
+
+  const returnDt = new Date(sunset);
+  const [rh, rm] = returnTime.split(':').map(Number);
+  returnDt.setHours(rh, rm, 0, 0);
+  const minToSunset = (sunset - returnDt) / 60000;
+  if (minToSunset < 45 && minToSunset > 0) {
+    lines.push(`<div style="margin-top:12px;color:var(--amber);"><strong>⚠ Return is only ${Math.round(minToSunset)} min before sunset</strong> — consider an earlier return.</div>`);
+  } else if (minToSunset < 0) {
+    lines.push(`<div style="margin-top:12px;color:var(--red);"><strong>⚠ Return is AFTER sunset</strong> — running channels in dark requires good lights and local knowledge.</div>`);
+  }
+  return lines.join('<br>');
+}
+
+function renderTideChart(curve, events, depart, ret, sunrise, sunset) {
+  const preds = curve.predictions || [];
+  if (preds.length === 0) return '<div style="color:var(--ink-dim);text-align:center;padding:40px;">Tide data unavailable</div>';
+  const W = 1100, H = 200;
+  const PAD_L = 50, PAD_R = 20, PAD_T = 24, PAD_B = 32;
+  const innerW = W - PAD_L - PAD_R;
+  const innerH = H - PAD_T - PAD_B;
+  const heights = preds.map(p => parseFloat(p.v));
+  const minH = Math.min(...heights) - 0.2;
+  const maxH = Math.max(...heights) + 0.2;
+  const rng = maxH - minH;
+  const points = preds.map((p, i) => {
+    const x = PAD_L + (i / (preds.length - 1)) * innerW;
+    const y = PAD_T + innerH - ((parseFloat(p.v) - minH) / rng) * innerH;
+    return [x, y];
+  });
+  const pathD = points.map((pt, i) => (i === 0 ? 'M' : 'L') + pt[0].toFixed(1) + ',' + pt[1].toFixed(1)).join(' ');
+  const fillD = pathD + ` L${PAD_L + innerW},${PAD_T + innerH} L${PAD_L},${PAD_T + innerH} Z`;
+  const [dh, dm] = depart.split(':').map(Number);
+  const [rh, rm] = ret.split(':').map(Number);
+  const startFrac = (dh + dm/60) / 24;
+  const endFrac = (rh + rm/60) / 24;
+  const wx1 = PAD_L + startFrac * innerW;
+  const wx2 = PAD_L + endFrac * innerW;
+  const srFrac = (sunrise.getHours() + sunrise.getMinutes()/60) / 24;
+  const ssFrac = (sunset.getHours() + sunset.getMinutes()/60) / 24;
+  const srX = PAD_L + srFrac * innerW;
+  const ssX = PAD_L + ssFrac * innerW;
+  const ticks = [];
+  for (let h = 0; h <= 24; h += 3) {
+    const x = PAD_L + (h / 24) * innerW;
+    ticks.push(`<line x1="${x}" x2="${x}" y1="${PAD_T+innerH}" y2="${PAD_T+innerH+5}" stroke="var(--line)" />
+      <text x="${x}" y="${PAD_T+innerH+20}" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono" font-size="10">${h === 0 ? '12a' : h === 12 ? '12p' : h < 12 ? h + 'a' : (h-12) + 'p'}</text>`);
+  }
+  const yTicks = [];
+  const yStep = rng / 4;
+  for (let i = 0; i <= 4; i++) {
+    const v = minH + i * yStep;
+    const y = PAD_T + innerH - ((v - minH) / rng) * innerH;
+    yTicks.push(`<line x1="${PAD_L}" x2="${PAD_L+innerW}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="2,4" />
+      <text x="${PAD_L-8}" y="${y+3}" text-anchor="end" fill="var(--ink-dim)" font-family="JetBrains Mono" font-size="10">${v.toFixed(1)}</text>`);
+  }
+  const eventMarks = events.map(e => {
+    const frac = (e.time.getHours() + e.time.getMinutes()/60) / 24;
+    const x = PAD_L + frac * innerW;
+    const y = PAD_T + innerH - ((e.height - minH) / rng) * innerH;
+    const color = e.type === 'High' ? 'var(--water)' : 'var(--accent)';
+    return `<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="var(--surface)" stroke-width="2" />
+      <text x="${x}" y="${y - 10}" text-anchor="middle" fill="${color}" font-family="JetBrains Mono" font-size="10" font-weight="600">${e.type === 'High' ? 'H' : 'L'} ${fmtTime(e.time)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="tideGrad" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="var(--water)" stop-opacity="0.4"/>
+        <stop offset="100%" stop-color="var(--water)" stop-opacity="0.05"/>
+      </linearGradient>
+    </defs>
+    <rect x="${PAD_L}" y="${PAD_T}" width="${srX - PAD_L}" height="${innerH}" fill="rgba(7,17,28,0.6)"/>
+    <rect x="${ssX}" y="${PAD_T}" width="${PAD_L+innerW - ssX}" height="${innerH}" fill="rgba(7,17,28,0.6)"/>
+    <rect x="${wx1}" y="${PAD_T}" width="${wx2-wx1}" height="${innerH}" fill="rgba(230,179,74,0.08)" stroke="var(--accent)" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <text x="${(wx1+wx2)/2}" y="${PAD_T-8}" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="10" letter-spacing="1.5">YOUR WINDOW</text>
+    ${yTicks.join('')}
+    <path d="${fillD}" fill="url(#tideGrad)"/>
+    <path d="${pathD}" fill="none" stroke="var(--water)" stroke-width="2"/>
+    ${ticks.join('')}
+    ${eventMarks}
+    <text x="${PAD_L-30}" y="${PAD_T-8}" fill="var(--ink-dim)" font-family="JetBrains Mono" font-size="9" letter-spacing="1.5">FT MLLW</text>
+  </svg>`;
+}
+
+function buildTimeSelects() {
+  const opts = [];
+  for (let h = 5; h <= 21; h++) {
+    for (const m of [0, 30]) {
+      const value = `${pad(h)}:${pad(m)}`;
+      let displayH = h % 12 || 12;
+      const ap = h >= 12 ? 'PM' : 'AM';
+      const display = `${displayH}:${pad(m)} ${ap}`;
+      opts.push(`<option value="${value}">${display}</option>`);
+    }
+  }
+  $('depart').innerHTML = opts.join('');
+  $('return').innerHTML = opts.join('');
+  $('depart').value = '08:00';
+  $('return').value = '16:00';
+}
+
+function init() {
+  buildDestinationSelect();
+  buildTimeSelects();
+  const today = new Date();
+  $('date').value = ymd(today);
+  ['dest', 'date', 'depart', 'return'].forEach(id => {
+    $(id).addEventListener('change', render);
+  });
+  render();
+}
+init();
+</script>
+</body>
+</html>
